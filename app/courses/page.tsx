@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { courses, videos } from "@/lib/db/schema";
 import { eq, ilike, and, or, sql } from "drizzle-orm";
 import { CourseGrid } from "@/components/courses/CourseGrid";
+import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -164,12 +165,12 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
             <p className="mt-1 text-sm text-muted-foreground">
               Try a different keyword or browse all categories.
             </p>
-            <a
+            <Link
               href="/courses"
               className="mt-4 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               View all courses
-            </a>
+            </Link>
           </div>
         ) : (
           <CourseGrid courses={courseList} />
