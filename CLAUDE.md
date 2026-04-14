@@ -113,6 +113,16 @@ Aesthetic: "Editorial Knowledge" — warm, refined, textbook-like. See `design.m
 - Do not use `pages/` directory — we use App Router only
 - Do not store secrets in code — use `.env.local`
 
+## Content Source
+
+Course video and data files are in `../video and data/`:
+- `Выпуск-1-ru.mp4` — first episode video (Russian)
+- `Scenario_№1_ru.docx` — episode scenario
+- `CoverLetter_№1_ru&uz.docx` — cover letter (Russian & Uzbek)
+- `booklet_vipusk1.pdf` — episode booklet
+
+NotebookLM reference: https://notebooklm.google.com/notebook/cf83e86d-fd3e-4dee-be64-cef5c306276b
+
 ## Build Order
 
 Follow `design.md` Section 11 steps strictly. Each step builds on the previous. Do not skip ahead.
