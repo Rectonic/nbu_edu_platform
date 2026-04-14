@@ -49,15 +49,12 @@ async function seed() {
   await db.delete(users);
 
   // ── Users ──────────────────────────────────────────────
-  const [adminUser] = await db
-    .insert(users)
-    .values({
-      email: "admin@edupulse.io",
-      passwordHash: hashSync("admin123", 10),
-      fullName: "Admin User",
-      role: "admin",
-    })
-    .returning();
+  await db.insert(users).values({
+    email: "admin@edupulse.io",
+    passwordHash: hashSync("admin123", 10),
+    fullName: "Admin User",
+    role: "admin",
+  });
 
   const [studentUser] = await db
     .insert(users)
@@ -260,18 +257,16 @@ async function seed() {
   const allVideos = [...mlVideos, ...webVideos, ...dsaVideos];
 
   // Helper: build quiz content for each video
-  const quizData: Record<string, typeof quizTemplate> = {};
+  interface QuizQuestion {
+    id: string;
+    question: string;
+    options: { A: string; B: string; C: string; D: string };
+    correct: string;
+    difficulty: string;
+    explanation: string;
+  }
 
-  const quizTemplate = {
-    questions: [] as Array<{
-      id: string;
-      question: string;
-      options: { A: string; B: string; C: string; D: string };
-      correct: string;
-      difficulty: string;
-      explanation: string;
-    }>,
-  };
+  const quizData: Record<string, { questions: QuizQuestion[] }> = {};
 
   // ML Video 1 Quiz
   quizData[mlVideos[0].id] = {
