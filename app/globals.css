@@ -4,12 +4,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ═══ Tailwind Theme — wire shadcn tokens + EduPulse fonts ═══ */
 @theme inline {
+  /* shadcn color tokens */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -23,22 +38,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
+
+  /* shadcn radius tokens */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,76 +47,197 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* EduPulse fonts */
+  --font-sans: var(--font-source-sans), "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --font-heading: var(--font-playfair), "Playfair Display", ui-serif, Georgia, serif;
 }
+
+/* ═══ EduPulse Design System — "Editorial Knowledge" ═══ */
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* EduPulse Backgrounds */
+  --bg-primary: #faf7f2;
+  --bg-secondary: #f0ece4;
+  --bg-card: #ffffff;
+  --bg-sidebar: #f5f2eb;
+  --bg-code: #f8f5ef;
+
+  /* EduPulse Text */
+  --text-primary: #1a1a17;
+  --text-secondary: #4a4a42;
+  --text-muted: #8a8a7e;
+  --text-inverse: #faf7f2;
+
+  /* EduPulse Accent */
+  --edu-accent: #c87941;
+  --edu-accent-hover: #a86230;
+  --edu-accent-light: #f4e8db;
+
+  /* EduPulse Semantic */
+  --success: #5a8a5e;
+  --success-light: #e8f0e8;
+  --error: #c44d4d;
+  --error-light: #fce8e8;
+  --warning: #d4943a;
+  --warning-light: #fef3e0;
+  --info: #4a7fb5;
+  --info-light: #e6f0fa;
+
+  /* EduPulse Borders & Shadows */
+  --edu-border: #e2dfd8;
+  --edu-border-hover: #c8c4ba;
+  --shadow-sm: 0 1px 3px rgba(26, 26, 23, 0.05);
+  --shadow-md: 0 4px 12px rgba(26, 26, 23, 0.07);
+  --shadow-lg: 0 12px 32px rgba(26, 26, 23, 0.1);
+  --shadow-glow: 0 0 0 3px rgba(200, 121, 65, 0.15);
+
+  /* EduPulse Layout */
+  --edu-radius-sm: 8px;
+  --edu-radius-md: 12px;
+  --edu-radius-lg: 16px;
+  --edu-radius-xl: 24px;
+
+  /* shadcn tokens mapped to EduPulse palette */
+  --background: #faf7f2;
+  --foreground: #1a1a17;
+  --card: #ffffff;
+  --card-foreground: #1a1a17;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a17;
+  --primary: #c87941;
+  --primary-foreground: #faf7f2;
+  --secondary: #f0ece4;
+  --secondary-foreground: #1a1a17;
+  --muted: #f0ece4;
+  --muted-foreground: #8a8a7e;
+  --accent: #f4e8db;
+  --accent-foreground: #1a1a17;
+  --destructive: #c44d4d;
+  --border: #e2dfd8;
+  --input: #e2dfd8;
+  --ring: #c87941;
+  --chart-1: #c87941;
+  --chart-2: #5a8a5e;
+  --chart-3: #4a7fb5;
+  --chart-4: #d4943a;
+  --chart-5: #8a8a7e;
+  --radius: 0.75rem;
+  --sidebar: #f5f2eb;
+  --sidebar-foreground: #1a1a17;
+  --sidebar-primary: #c87941;
+  --sidebar-primary-foreground: #faf7f2;
+  --sidebar-accent: #f4e8db;
+  --sidebar-accent-foreground: #1a1a17;
+  --sidebar-border: #e2dfd8;
+  --sidebar-ring: #c87941;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+[data-theme="dark"] {
+  /* EduPulse dark overrides */
+  --bg-primary: #141310;
+  --bg-secondary: #1e1d19;
+  --bg-card: #23221d;
+  --bg-sidebar: #1a1916;
+  --bg-code: #1e1d19;
+  --text-primary: #ede9e0;
+  --text-secondary: #b0ab9f;
+  --text-muted: #6e6a60;
+  --edu-accent: #d4934f;
+  --edu-accent-hover: #e8a862;
+  --edu-accent-light: #2e2418;
+  --edu-border: #33312b;
+  --edu-border-hover: #4a473e;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --success: #6a9a6e;
+  --success-light: #1e2a1e;
+  --error: #d46a6a;
+  --error-light: #2a1e1e;
+  --warning: #e0a04a;
+  --warning-light: #2a2418;
+  --info: #5a8fc5;
+  --info-light: #1e2430;
 }
+
+/* shadcn dark tokens — applied via .dark class (synced with data-theme) */
+.dark {
+  --background: #141310;
+  --foreground: #ede9e0;
+  --card: #23221d;
+  --card-foreground: #ede9e0;
+  --popover: #23221d;
+  --popover-foreground: #ede9e0;
+  --primary: #d4934f;
+  --primary-foreground: #141310;
+  --secondary: #1e1d19;
+  --secondary-foreground: #ede9e0;
+  --muted: #1e1d19;
+  --muted-foreground: #6e6a60;
+  --accent: #2e2418;
+  --accent-foreground: #ede9e0;
+  --destructive: #d46a6a;
+  --border: #33312b;
+  --input: #33312b;
+  --ring: #d4934f;
+  --chart-1: #d4934f;
+  --chart-2: #6a9a6e;
+  --chart-3: #5a8fc5;
+  --chart-4: #e0a04a;
+  --chart-5: #6e6a60;
+  --sidebar: #1a1916;
+  --sidebar-foreground: #ede9e0;
+  --sidebar-primary: #d4934f;
+  --sidebar-primary-foreground: #141310;
+  --sidebar-accent: #2e2418;
+  --sidebar-accent-foreground: #ede9e0;
+  --sidebar-border: #33312b;
+  --sidebar-ring: #d4934f;
+}
+
+/* ═══ Typography ═══ */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-playfair), "Playfair Display", serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-jetbrains), "JetBrains Mono", monospace;
+}
+
+/* ═══ Skeleton Shimmer (loading states) ═══ */
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-secondary) 25%,
+    var(--bg-card) 50%,
+    var(--bg-secondary) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--edu-radius-sm);
+}
+
+/* ═══ Base ═══ */
 
 @layer base {
   * {
@@ -123,8 +245,5 @@
   }
   body {
     @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
   }
 }
