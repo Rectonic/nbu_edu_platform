@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EduPulse
 
-## Getting Started
+EduPulse is a local-first video coursebook platform for pre-authored learning content. The product combines videos, transcripts, quizzes, flashcards, mental maps, and tests inside a single Next.js app backed by PostgreSQL.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 App Router
+- TypeScript strict mode
+- Tailwind CSS 4 and shadcn/ui
+- Drizzle ORM with PostgreSQL 16
+- NextAuth credentials auth
+
+## Local Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+docker compose up -d
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Verification
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm test:audit
+pnpm test:course-content
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The product spec lives in `design.md`.
+- Project conventions and architecture constraints live in `CLAUDE.md` and `AGENTS.md`.
+- The audit suite in `tests/architecture.test.mjs` is intended to catch starter-template regressions while the app is under active development.
+- The first real course now lives under `/ru`, `/uz`, and `/en` as a Russian-first multilingual series.
+- `pnpm notebooklm:sync-course` regenerates the Episode 1 NotebookLM artifacts into `lib/course-content/generated/episode-1/`.

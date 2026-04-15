@@ -6,7 +6,7 @@ EduPulse — a video coursebook platform with quizzes, flashcards, mental maps, 
 
 ## Stack
 
-- Next.js 15 (App Router), TypeScript strict, Tailwind CSS 4, shadcn/ui
+- Next.js 16 (App Router), TypeScript strict, Tailwind CSS 4, shadcn/ui
 - Framer Motion (animations), ReactFlow (mental maps)
 - Drizzle ORM → PostgreSQL 16 (Docker)
 - NextAuth.js (Credentials provider, bcrypt)
@@ -20,6 +20,8 @@ pnpm dev                      # start dev server on :3000
 pnpm build                    # production build
 pnpm lint                     # eslint
 pnpm typecheck                # tsc --noEmit
+pnpm test:course-content      # localized content/data tests
+pnpm notebooklm:sync-course   # regenerate Episode 1 NotebookLM artifacts
 pnpm db:push                  # push drizzle schema to db
 pnpm db:migrate               # run migrations
 pnpm db:seed                  # seed sample data
@@ -36,8 +38,9 @@ One Next.js app. One PostgreSQL database. No Redis, no queues, no S3, no externa
 app/            → pages (App Router) + API route handlers
 components/     → React components grouped by feature
 lib/db/         → Drizzle schema, connection, migrations, seed
-lib/            → auth config, API client, utils, scoring logic
+lib/            → auth config, content modules, API client, utils, scoring logic
 public/videos/  → static video files served by Next.js
+scripts/        → repo-local automation such as NotebookLM sync
 ```
 
 API routes live in `app/api/` as Next.js route handlers (`route.ts`), not a separate backend.
@@ -103,7 +106,7 @@ Aesthetic: "Editorial Knowledge" — warm, refined, textbook-like. See `design.m
 
 ## Do NOT
 
-- Do not add external AI service calls (no OpenAI, no Anthropic API, no NotebookLM)
+- Do not add runtime external AI service calls (no OpenAI, no Anthropic API, no runtime NotebookLM usage)
 - Do not add Redis, message queues, or background workers
 - Do not use Prisma — we use Drizzle ORM
 - Do not add SWR, React Query, or tRPC
@@ -130,8 +133,9 @@ After any change:
 1. `pnpm typecheck` passes with zero errors
 2. `pnpm lint` passes
 3. `pnpm build` succeeds
-4. Manually verify the affected page renders correctly in browser
-5. Test both light and dark mode
+4. Run focused content tests when touching multilingual course content (`pnpm test:course-content`)
+5. Manually verify the affected page renders correctly in browser
+6. Test both light and dark mode
 
 ## Git
 

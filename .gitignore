@@ -26,6 +26,7 @@
 
 # internal plans (not for version control)
 /docs/
+/.superpowers/
 
 # debug
 npm-debug.log*
