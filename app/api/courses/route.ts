@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, eq, ilike, or, count, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses, videos } from "@/lib/db/schema";
+import { requireAdmin } from "@/lib/auth-helpers";
 
 export async function GET(req: NextRequest) {
   try {
@@ -68,5 +69,46 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error("[GET /api/courses]", error);
     return NextResponse.json({ error: "Failed to fetch courses" }, { status: 500 });
+  }
+}
+
+interface CreateCourseBody {
+  title: string;
+  description?: string;
+  thumbnail_url?: string;
+  category?: string;
+  educator_name?: string;
+  is_published?: boolean;
+  sort_order?: number;
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const { error } = await requireAdmin();
+    if (error) return error;
+
+    const body = (await req.json()) as CreateCourseBody;
+
+    if (!body.title || typeof body.title !== "string" || !body.title.trim()) {
+      return NextResponse.json({ error: "title is required" }, { status: 400 });
+    }
+
+    const [created] = await db
+      .insert(courses)
+      .values({
+        title: body.title.trim(),
+        description: body.description,
+        thumbnailUrl: body.thumbnail_url,
+        category: body.category,
+        educatorName: body.educator_name,
+        isPublished: body.is_published ?? false,
+        sortOrder: body.sort_order ?? 0,
+      })
+      .returning();
+
+    return NextResponse.json(created, { status: 201 });
+  } catch (error) {
+    console.error("[POST /api/courses]", error);
+    return NextResponse.json({ error: "Failed to create course" }, { status: 500 });
   }
 }
