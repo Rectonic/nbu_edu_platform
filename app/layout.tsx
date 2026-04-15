@@ -23,9 +23,20 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "EduPulse — Video Coursebook Platform",
+  title: {
+    default: "EduPulse — Video Coursebook Platform",
+    template: "%s — EduPulse",
+  },
   description:
     "A beautifully designed video coursebook platform with quizzes, flashcards, mental maps, and tests.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  openGraph: {
+    type: "website",
+    siteName: "EduPulse",
+    title: "EduPulse — Video Coursebook Platform",
+    description:
+      "A beautifully designed video coursebook platform with quizzes, flashcards, mental maps, and tests.",
+  },
 };
 
 export default function RootLayout({
