@@ -11,7 +11,22 @@ export {
   getStaticCourseRouteParams,
   getStaticLocaleParams,
 } from "@/lib/course-content/course-series";
-export { getLocaleSwitchLabel, getUiCopy } from "@/lib/course-content/ui-copy";
+export {
+  getDashboardLabels,
+  getFlashcardLabels,
+  getHeaderLabels,
+  getLocaleSwitchLabel,
+  getMindMapLabels,
+  getQuizLabels,
+  getUiCopy,
+} from "@/lib/course-content/ui-copy";
+export type {
+  DashboardLabels,
+  FlashcardLabels,
+  HeaderLabels,
+  MindMapLabels,
+  QuizLabels,
+} from "@/lib/course-content/ui-copy";
 export type {
   CourseEpisode,
   CourseSeries,

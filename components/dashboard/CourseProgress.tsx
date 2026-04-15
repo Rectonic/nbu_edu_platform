@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import type { DashboardLabels } from "@/lib/course-content/ui-copy";
 
 interface EnrolledCourse {
   courseId: string;
@@ -17,18 +18,20 @@ interface EnrolledCourse {
 
 interface CourseProgressProps {
   courses: EnrolledCourse[];
+  labels: DashboardLabels;
+  coursesHref: string;
 }
 
-export function CourseProgress({ courses }: CourseProgressProps) {
+export function CourseProgress({ courses, labels, coursesHref }: CourseProgressProps) {
   if (courses.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card shadow-sm p-8 text-center">
-        <p className="text-muted-foreground mb-4">No courses enrolled yet.</p>
+        <p className="text-muted-foreground mb-4">{labels.noCourses}</p>
         <Link
-          href="/courses"
+          href={coursesHref}
           className="inline-block px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
         >
-          Browse Courses
+          {labels.browseCourses}
         </Link>
       </div>
     );
@@ -53,7 +56,7 @@ export function CourseProgress({ courses }: CourseProgressProps) {
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-muted-foreground text-sm">No thumbnail</span>
+                <span className="text-muted-foreground text-sm">{labels.noThumbnail}</span>
               </div>
             )}
             {course.category && (
@@ -78,7 +81,7 @@ export function CourseProgress({ courses }: CourseProgressProps) {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>
-                  {course.completedVideos} of {course.totalVideos} lessons completed
+                  {course.completedVideos} {labels.of} {course.totalVideos} {labels.lessonsCompleted}
                 </span>
                 <span className="font-mono font-bold text-foreground">
                   {course.progressPercent}%
@@ -102,7 +105,7 @@ export function CourseProgress({ courses }: CourseProgressProps) {
                     "text-primary hover:underline underline-offset-4 transition-colors"
                   )}
                 >
-                  <span>Continue Watching</span>
+                  <span>{labels.continueWatching}</span>
                   {course.lastWatchedVideoTitle && (
                     <span className="text-muted-foreground font-normal truncate max-w-[180px]">
                       — {course.lastWatchedVideoTitle}

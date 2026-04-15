@@ -67,6 +67,31 @@ async function seed() {
     .returning();
 
   // ── Courses ────────────────────────────────────────────
+
+  const DIGITAL_CULTURE_COURSE_ID = "00000000-0000-4000-a000-000000000001";
+  const DIGITAL_CULTURE_VIDEO_IDS = {
+    1: "00000000-0000-4000-a000-000000000011",
+    2: "00000000-0000-4000-a000-000000000012",
+    3: "00000000-0000-4000-a000-000000000013",
+    4: "00000000-0000-4000-a000-000000000014",
+    5: "00000000-0000-4000-a000-000000000015",
+  };
+
+  const [digitalCultureCourse] = await db
+    .insert(courses)
+    .values({
+      id: DIGITAL_CULTURE_COURSE_ID,
+      title: "Цифровая культура банка",
+      description:
+        "Серия о том, как данные, точность операций и культура качества влияют на сервис, риски и устойчивость банка.",
+      category: "Banking",
+      thumbnailUrl: "/thumbnails/digital-culture-bank.png",
+      educatorName: "НБУ",
+      isPublished: true,
+      sortOrder: 0,
+    })
+    .returning();
+
   const [mlCourse] = await db
     .insert(courses)
     .values({
@@ -110,6 +135,50 @@ async function seed() {
     .returning();
 
   // ── Videos ─────────────────────────────────────────────
+
+  // Digital Culture course — 5 episodes
+  await db.insert(videos).values([
+    {
+      id: DIGITAL_CULTURE_VIDEO_IDS[1],
+      courseId: digitalCultureCourse.id,
+      title: "Выпуск 1 — Данные как основа",
+      description: "Что считается банковскими данными, как ошибки каскадно влияют на системы и ответственность сотрудника.",
+      videoUrl: "/videos/digital-culture-bank/episode-1-ru.mp4",
+      sortOrder: 0,
+    },
+    {
+      id: DIGITAL_CULTURE_VIDEO_IDS[2],
+      courseId: digitalCultureCourse.id,
+      title: "Выпуск 2 — Корпоративное хранилище данных",
+      description: "Архитектура КХД, ETL-процессы, витрины данных и роль хранилища в аналитике.",
+      videoUrl: "/videos/digital-culture-bank/episode-2-ru.mp4",
+      sortOrder: 1,
+    },
+    {
+      id: DIGITAL_CULTURE_VIDEO_IDS[3],
+      courseId: digitalCultureCourse.id,
+      title: "Выпуск 3 — Типы данных",
+      description: "Структурированные, неструктурированные данные и метаданные в банковской системе.",
+      videoUrl: "/videos/digital-culture-bank/episode-3-ru.mp4",
+      sortOrder: 2,
+    },
+    {
+      id: DIGITAL_CULTURE_VIDEO_IDS[4],
+      courseId: digitalCultureCourse.id,
+      title: "Выпуск 4 — Путь данных",
+      description: "Этапы обработки данных от первичного ввода до управленческих решений.",
+      videoUrl: "/videos/digital-culture-bank/episode-4-ru.mp4",
+      sortOrder: 3,
+    },
+    {
+      id: DIGITAL_CULTURE_VIDEO_IDS[5],
+      courseId: digitalCultureCourse.id,
+      title: "Выпуск 5 — Качество данных",
+      description: "Точность, своевременность, полнота и согласованность данных и их влияние на бизнес.",
+      videoUrl: "/videos/digital-culture-bank/episode-5-ru.mp4",
+      sortOrder: 4,
+    },
+  ]);
 
   // ML Course — 4 videos
   const mlVideos = await db

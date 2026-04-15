@@ -16,6 +16,9 @@ interface LessonListProps {
   currentVideoId: string;
   courseId: string;
   completedVideoIds: string[];
+  lessonsLabel?: string;
+  /** Maps video DB IDs to URL slugs for clean URLs */
+  videoSlugMap?: Record<string, string>;
 }
 
 function formatDuration(sec: number): string {
@@ -66,6 +69,8 @@ export function LessonList({
   currentVideoId,
   courseId,
   completedVideoIds,
+  lessonsLabel,
+  videoSlugMap,
 }: LessonListProps) {
   const sorted = [...lessons].sort(
     (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)
@@ -79,7 +84,7 @@ export function LessonList({
       {/* Fixed header */}
       <div className="shrink-0 border-b border-border px-4 py-3">
         <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-          Lessons
+          {lessonsLabel ?? "Lessons"}
         </span>
       </div>
 
@@ -93,7 +98,7 @@ export function LessonList({
           return (
             <li key={lesson.id}>
               <Link
-                href={`/courses/${courseId}/learn/${lesson.id}`}
+                href={`/courses/${courseId}/learn/${videoSlugMap?.[lesson.id] ?? lesson.id}`}
                 className={cn(
                   "group relative flex items-start gap-3 px-4 py-3",
                   "transition-colors duration-150",

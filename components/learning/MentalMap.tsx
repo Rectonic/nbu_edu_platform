@@ -166,7 +166,7 @@ function RootNode({ data }: NodeProps) {
         "transition-shadow duration-200 hover:shadow-lg",
         "max-w-[200px] min-w-[120px]"
       )}
-      style={{ background: "var(--edu-accent, #c87941)" }}
+      style={{ background: "var(--edu-accent, #003d7c)" }}
     >
       {String(d.label)}
     </button>
@@ -190,7 +190,7 @@ function DefaultNode({ id, data }: NodeProps) {
       )}
       style={
         d.isKeyTakeaway
-          ? { borderColor: "var(--edu-accent, #c87941)" }
+          ? { borderColor: "var(--edu-accent, #003d7c)" }
           : undefined
       }
     >
@@ -198,7 +198,7 @@ function DefaultNode({ id, data }: NodeProps) {
         <span
           className="inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded mb-1.5"
           style={{
-            background: "var(--edu-accent, #c87941)",
+            background: "var(--edu-accent, #003d7c)",
             color: "#fff",
           }}
         >
@@ -277,7 +277,7 @@ function DetailPanel({ node, onClose }: DetailPanelProps) {
                 transition={{ duration: 0.2, ease: EASE_FADE }}
                 className="inline-flex items-center gap-1.5 self-start text-xs font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full"
                 style={{
-                  background: "var(--edu-accent, #c87941)",
+                  background: "var(--edu-accent, #003d7c)",
                   color: "#fff",
                 }}
               >
@@ -396,8 +396,8 @@ export function MentalMap({ content }: MentalMapProps) {
         <MiniMap
           nodeColor={(n) => {
             const d = n.data as NodeData;
-            if (d.isRoot) return "var(--edu-accent, #c87941)";
-            if (d.isKeyTakeaway) return "var(--edu-accent, #c87941)";
+            if (d.isRoot) return "var(--edu-accent, #003d7c)";
+            if (d.isKeyTakeaway) return "var(--edu-accent, #003d7c)";
             return "var(--muted)";
           }}
           maskColor="var(--background)"

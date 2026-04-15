@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hashSync } from "bcryptjs";
 import { eq } from "drizzle-orm";
+import type { RegisterErrorCode } from "@/lib/auth/auth-copy";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 
@@ -10,40 +11,32 @@ interface RegisterBody {
   full_name: string;
 }
 
+function errorResponse(errorCode: RegisterErrorCode, status: number) {
+  return NextResponse.json({ errorCode }, { status });
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as RegisterBody;
 
     if (!body.email || !body.password || !body.full_name) {
-      return NextResponse.json(
-        { error: "Email, password, and full_name are required" },
-        { status: 400 }
-      );
+      return errorResponse("missing_fields", 400);
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(body.email)) {
-      return NextResponse.json(
-        { error: "Invalid email format" },
-        { status: 400 }
-      );
+      return errorResponse("invalid_email", 400);
     }
 
     if (body.password.length < 6) {
-      return NextResponse.json(
-        { error: "Password must be at least 6 characters" },
-        { status: 400 }
-      );
+      return errorResponse("password_too_short", 400);
     }
 
     const existing = await db.query.users.findFirst({
       where: eq(users.email, body.email),
     });
     if (existing) {
-      return NextResponse.json(
-        { error: "Email already registered" },
-        { status: 409 }
-      );
+      return errorResponse("email_taken", 409);
     }
 
     const [user] = await db
@@ -63,10 +56,10 @@ export async function POST(req: NextRequest) {
         fullName: user.fullName,
         role: user.role,
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("[POST /api/auth/register]", error);
-    return NextResponse.json({ error: "Registration failed" }, { status: 500 });
+    return errorResponse("registration_failed", 500);
   }
 }

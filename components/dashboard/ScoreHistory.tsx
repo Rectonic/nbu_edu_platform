@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import type { DashboardLabels } from "@/lib/course-content/ui-copy";
 
 interface Score {
   contentId: string;
@@ -12,10 +13,11 @@ interface Score {
 
 interface ScoreHistoryProps {
   scores: Score[];
+  labels: DashboardLabels;
 }
 
-function relativeTime(date: Date | string | null): string {
-  if (!date) return "Unknown date";
+function relativeTime(date: Date | string | null, labels: DashboardLabels): string {
+  if (!date) return "—";
 
   const then = typeof date === "string" ? new Date(date) : date;
   const now = new Date();
@@ -27,12 +29,12 @@ function relativeTime(date: Date | string | null): string {
   const diffWeek = Math.floor(diffDay / 7);
   const diffMonth = Math.floor(diffDay / 30);
 
-  if (diffSec < 60) return "just now";
-  if (diffMin < 60) return `${diffMin} minute${diffMin === 1 ? "" : "s"} ago`;
-  if (diffHr < 24) return `${diffHr} hour${diffHr === 1 ? "" : "s"} ago`;
-  if (diffDay < 7) return `${diffDay} day${diffDay === 1 ? "" : "s"} ago`;
-  if (diffWeek < 5) return `${diffWeek} week${diffWeek === 1 ? "" : "s"} ago`;
-  return `${diffMonth} month${diffMonth === 1 ? "" : "s"} ago`;
+  if (diffSec < 60) return labels.justNow;
+  if (diffMin < 60) return `${diffMin} ${labels.minAgo}`;
+  if (diffHr < 24) return `${diffHr} ${labels.hrAgo}`;
+  if (diffDay < 7) return `${diffDay} ${labels.dayAgo}`;
+  if (diffWeek < 5) return `${diffWeek} ${labels.weekAgo}`;
+  return `${diffMonth} ${labels.monthAgo}`;
 }
 
 function scoreColor(pct: number): string {
@@ -41,11 +43,11 @@ function scoreColor(pct: number): string {
   return "text-[var(--error)]";
 }
 
-export function ScoreHistory({ scores }: ScoreHistoryProps) {
+export function ScoreHistory({ scores, labels }: ScoreHistoryProps) {
   if (scores.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card shadow-sm p-8 text-center">
-        <p className="text-muted-foreground">No quiz or test attempts yet.</p>
+        <p className="text-muted-foreground">{labels.noScores}</p>
       </div>
     );
   }
@@ -54,7 +56,6 @@ export function ScoreHistory({ scores }: ScoreHistoryProps) {
     <div className="rounded-xl border border-border bg-card shadow-sm divide-y divide-border">
       {scores.map((score) => (
         <div key={score.contentId} className="flex items-start gap-4 px-5 py-4">
-          {/* Type badge */}
           <span
             className={cn(
               "shrink-0 mt-0.5 px-2 py-0.5 rounded-md text-xs font-medium border",
@@ -63,17 +64,15 @@ export function ScoreHistory({ scores }: ScoreHistoryProps) {
                 : "bg-primary/10 text-primary border-primary/20"
             )}
           >
-            {score.type === "quiz" ? "Quiz" : "Test"}
+            {score.type === "quiz" ? labels.quiz : labels.test}
           </span>
 
-          {/* Titles */}
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-foreground truncate">{score.videoTitle}</p>
             <p className="text-xs text-muted-foreground truncate">{score.courseTitle}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{relativeTime(score.completedAt)}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{relativeTime(score.completedAt, labels)}</p>
           </div>
 
-          {/* Score + pass/fail */}
           <div className="shrink-0 flex flex-col items-end gap-1">
             <span className={cn("font-mono font-bold text-lg leading-none", scoreColor(score.scorePercent))}>
               {score.scorePercent}%
@@ -87,7 +86,7 @@ export function ScoreHistory({ scores }: ScoreHistoryProps) {
                     : "bg-[var(--error)]/15 text-[var(--error)]"
                 )}
               >
-                {score.passed ? "Pass" : "Fail"}
+                {score.passed ? labels.pass : labels.fail}
               </span>
             )}
           </div>

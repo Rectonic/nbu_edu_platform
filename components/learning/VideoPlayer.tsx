@@ -136,11 +136,14 @@ export function VideoPlayer({
     }
   }, [initialPosition]);
 
-  // Time update
+  // Time update — also grabs duration as fallback if loadedmetadata missed it
   const handleTimeUpdate = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
     setCurrentTime(video.currentTime);
+    if (video.duration && isFinite(video.duration)) {
+      setDuration((prev) => (prev > 0 ? prev : video.duration));
+    }
   }, []);
 
   // Progress interval (every 5s while playing)

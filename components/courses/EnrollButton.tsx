@@ -1,101 +1,94 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export interface EnrollButtonProps {
-  courseId: string;
-  isEnrolled: boolean;
-  firstVideoId?: string;
+interface EnrollButtonLabels {
+  enroll: string;
+  enrolled: string;
+  signIn: string;
 }
 
-export function EnrollButton({ courseId, isEnrolled: initialEnrolled, firstVideoId }: EnrollButtonProps) {
+export interface EnrollButtonProps {
+  courseId: string;
+  labels: EnrollButtonLabels;
+  signInHref?: string;
+}
+
+export function EnrollButton({ courseId, labels, signInHref = "/login" }: EnrollButtonProps) {
   const { data: session, status } = useSession();
-  const [enrolled, setEnrolled] = useState(initialEnrolled);
+  const [enrolled, setEnrolled] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Not yet determined — show nothing while session loads
-  if (status === "loading") {
-    return (
-      <div className="h-12 w-full animate-pulse rounded-xl bg-secondary" aria-hidden="true" />
-    );
+  useEffect(() => {
+    if (status !== "authenticated") return;
+
+    async function check() {
+      try {
+        const res = await fetch(`/api/courses/${courseId}/enroll`);
+        if (res.ok) {
+          const data = (await res.json()) as { enrolled: boolean };
+          setEnrolled(data.enrolled);
+        } else {
+          setEnrolled(false);
+        }
+      } catch {
+        setEnrolled(false);
+      }
+    }
+
+    void check();
+  }, [courseId, status]);
+
+  if (status === "loading" || (status === "authenticated" && enrolled === null)) {
+    return <div className="h-11 w-48 animate-pulse rounded-full bg-secondary" />;
   }
 
-  // Not logged in
   if (!session) {
     return (
       <Link
-        href="/login"
-        className={cn(
-          "flex w-full items-center justify-center rounded-xl px-6 py-3",
-          "bg-primary text-primary-foreground font-medium text-base",
-          "transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/40",
-        )}
+        href={signInHref}
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--edu-accent-hover)]"
       >
-        Sign In to Enroll
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        </svg>
+        {labels.signIn}
       </Link>
     );
   }
 
-  // Already enrolled
   if (enrolled) {
-    if (firstVideoId) {
-      return (
-        <Link
-          href={`/courses/${courseId}/learn/${firstVideoId}`}
-          className={cn(
-            "flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3",
-            "bg-primary text-primary-foreground font-medium text-base",
-            "transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/40",
-          )}
-        >
-          Continue Learning
-        </Link>
-      );
-    }
-
     return (
-      <button
-        disabled
-        className={cn(
-          "flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3",
-          "bg-secondary text-muted-foreground font-medium text-base cursor-not-allowed",
-        )}
-        aria-label="Already enrolled"
-      >
-        <svg
-          className="h-4 w-4 text-primary shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2.5}
-          aria-hidden="true"
-        >
+      <span className="inline-flex h-11 items-center justify-center gap-2 rounded-full border-2 border-[var(--success)] px-6 text-sm font-semibold text-[var(--success)]">
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
-        Enrolled
-      </button>
+        {labels.enrolled}
+      </span>
     );
   }
 
-  // Enroll action
   async function handleEnroll() {
-    setLoading(true);
     setError(null);
+    setLoading(true);
     try {
       const res = await fetch(`/api/courses/${courseId}/enroll`, {
         method: "POST",
       });
-      if (!res.ok) {
-        const body = (await res.json()) as { error?: string };
-        throw new Error(body.error ?? "Enrollment failed");
+      if (res.ok || res.status === 409) {
+        setEnrolled(true);
+      } else {
+        const body = await res.json().catch(() => ({ error: "Unknown error" }));
+        console.error("[EnrollButton] POST failed:", res.status, body);
+        setError(body.error ?? `Error ${res.status}`);
       }
-      setEnrolled(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      console.error("[EnrollButton] Network error:", err);
+      setError("Network error");
     } finally {
       setLoading(false);
     }
@@ -104,22 +97,17 @@ export function EnrollButton({ courseId, isEnrolled: initialEnrolled, firstVideo
   return (
     <div className="flex flex-col gap-2">
       <button
+        type="button"
         onClick={handleEnroll}
         disabled={loading}
         className={cn(
-          "flex w-full items-center justify-center rounded-xl px-6 py-3",
-          "bg-primary text-primary-foreground font-medium text-base",
-          "transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/40",
-          loading && "cursor-not-allowed opacity-70",
+          "inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--edu-accent-hover)]",
+          loading && "cursor-not-allowed opacity-60",
         )}
       >
-        {loading ? "Enrolling…" : "Enroll Now"}
+        {loading ? "…" : labels.enroll}
       </button>
-      {error && (
-        <p className="text-center text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      )}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </div>
   );
 }

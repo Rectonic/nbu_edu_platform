@@ -1,10 +1,22 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { eq, asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses, videos, enrollments } from "@/lib/db/schema";
 import { getSession } from "@/lib/auth-helpers";
 import { EnrollButton } from "@/components/courses/EnrollButton";
+import { getAuthHref } from "@/lib/auth/auth-routing";
+import {
+  resolveCourseParam,
+  DB_VIDEO_ID_TO_EPISODE_SLUG,
+} from "@/lib/course-content/constants";
+import {
+  getCourseBySlug,
+  getUiCopy,
+  isSupportedLocale,
+} from "@/lib/course-content";
+import type { SupportedLocale } from "@/lib/course-content";
 import type { Metadata } from "next";
 
 interface CourseDetailProps {
@@ -32,15 +44,24 @@ function formatTotalDuration(seconds: number): string {
   return `${m}m`;
 }
 
+async function getLocale(): Promise<SupportedLocale> {
+  const jar = await cookies();
+  const raw = jar.get("locale")?.value;
+  return raw && isSupportedLocale(raw) ? raw : "ru";
+}
+
 export async function generateMetadata({ params }: CourseDetailProps): Promise<Metadata> {
-  const { id } = await params;
+  const { id: rawParam } = await params;
+  const resolved = resolveCourseParam(rawParam);
+  if (!resolved) return { title: "Course Not Found — EduPulse" };
+
   const [course] = await db
     .select({ title: courses.title, description: courses.description })
     .from(courses)
-    .where(eq(courses.id, id))
+    .where(eq(courses.id, resolved.dbId))
     .limit(1);
 
-  if (!course || !course) {
+  if (!course) {
     return { title: "Course Not Found — EduPulse" };
   }
 
@@ -51,18 +72,28 @@ export async function generateMetadata({ params }: CourseDetailProps): Promise<M
 }
 
 export default async function CourseDetailPage({ params }: CourseDetailProps) {
-  const { id } = await params;
+  const { id: rawParam } = await params;
+  const resolved = resolveCourseParam(rawParam);
+  if (!resolved) notFound();
+
+  const courseId = resolved.dbId;
+  const courseSlug = resolved.slug;
 
   // Fetch course
   const [course] = await db
     .select()
     .from(courses)
-    .where(eq(courses.id, id))
+    .where(eq(courses.id, courseId))
     .limit(1);
 
   if (!course || !course.isPublished) {
     notFound();
   }
+
+  // Locale + static content
+  const locale = await getLocale();
+  const copy = getUiCopy(locale);
+  const staticCourse = getCourseBySlug(locale, courseSlug);
 
   // Fetch videos ordered by sort_order
   const courseVideos: VideoRow[] = await db
@@ -74,7 +105,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
       sortOrder: videos.sortOrder,
     })
     .from(videos)
-    .where(eq(videos.courseId, id))
+    .where(eq(videos.courseId, courseId))
     .orderBy(asc(videos.sortOrder));
 
   // Check enrollment if session exists
@@ -87,7 +118,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
       .from(enrollments)
       .where(
         eq(enrollments.userId, session.user.id) &&
-          eq(enrollments.courseId, id),
+          eq(enrollments.courseId, courseId),
       )
       .limit(1);
     isEnrolled = !!enrollment;
@@ -97,8 +128,6 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
     (sum, v) => sum + (v.durationSec ?? 0),
     0,
   );
-  const firstVideoId = courseVideos[0]?.id;
-
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-6 py-10">
@@ -117,7 +146,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
-          Back to Courses
+          {copy.backLabel}
         </Link>
 
         {/* Course Header */}
@@ -128,7 +157,7 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
             </span>
           )}
           <h1 className="font-heading text-4xl font-bold text-foreground leading-tight mb-4">
-            {course.title}
+            {staticCourse?.title ?? course.title}
           </h1>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground mb-5">
             {course.educatorName && (
@@ -187,9 +216,9 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
               </span>
             )}
           </div>
-          {course.description && (
+          {(staticCourse?.description ?? course.description) && (
             <p className="max-w-2xl text-base text-muted-foreground leading-relaxed">
-              {course.description}
+              {staticCourse?.description ?? course.description}
             </p>
           )}
         </header>
@@ -210,7 +239,8 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
               <ol className="divide-y divide-border rounded-xl border border-border overflow-hidden">
                 {courseVideos.map((video, idx) => {
                   const lessonNumber = String(idx + 1).padStart(2, "0");
-                  const href = `/courses/${id}/learn/${video.id}`;
+                  const videoSlug = DB_VIDEO_ID_TO_EPISODE_SLUG[video.id] ?? video.id;
+                  const href = `/courses/${courseSlug}/learn/${videoSlug}`;
 
                   return (
                     <li key={video.id}>
@@ -278,9 +308,13 @@ export default async function CourseDetailPage({ params }: CourseDetailProps) {
               {/* Sidebar content */}
               <div className="p-5 flex flex-col gap-5">
                 <EnrollButton
-                  courseId={id}
-                  isEnrolled={isEnrolled}
-                  firstVideoId={firstVideoId}
+                  courseId={courseId}
+                  labels={{
+                    enroll: "Enroll Now",
+                    enrolled: "Enrolled",
+                    signIn: "Sign In to Enroll",
+                  }}
+                  signInHref={getAuthHref(locale, "login", `/courses/${rawParam}`)}
                 />
 
                 {/* What you'll get */}

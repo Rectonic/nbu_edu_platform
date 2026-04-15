@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { getSession } from "@/lib/auth-helpers";
+import { getAuthHref, getLocaleFromCookieValue } from "@/lib/auth/auth-routing";
 import { db } from "@/lib/db";
 import { courses, videos, users, learningContent } from "@/lib/db/schema";
 import { count, sql } from "drizzle-orm";
@@ -22,8 +24,10 @@ function formatDate(date: Date | string): string {
 }
 
 export default async function AdminPage() {
+  const jar = await cookies();
+  const locale = getLocaleFromCookieValue(jar.get("locale")?.value);
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(getAuthHref(locale, "login", "/admin"));
   if (session.user.role !== "admin") redirect("/dashboard");
 
   // Fetch stats in parallel

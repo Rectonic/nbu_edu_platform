@@ -1,39 +1,41 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { isSupportedLocale } from "@/lib/course-content/locales";
 import type { SupportedLocale } from "@/lib/course-content/types";
 import {
+  getHeaderLabels,
   getLocaleSwitchLabel,
-  getUiCopy,
 } from "@/lib/course-content/ui-copy";
+import { getAuthHref, getPreferredLocale } from "@/lib/auth/auth-routing";
 
-function getCurrentLocale(pathname: string): SupportedLocale | null {
-  const [firstSegment] = pathname.split("/").filter(Boolean);
-  return firstSegment && isSupportedLocale(firstSegment) ? firstSegment : null;
-}
-
-function getLocalizedSuffix(pathname: string, locale: SupportedLocale | null) {
-  if (!locale) {
-    return "";
-  }
-
-  const prefix = `/${locale}`;
-  return pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
+function getCookieLocaleValue(): string | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(/(?:^|;\s*)locale=([^;]+)/);
+  return match?.[1] ?? null;
 }
 
 export function Header() {
   const pathname = usePathname();
   const { data: session, status } = useSession();
-  const locale = getCurrentLocale(pathname);
-  const localizedSuffix = getLocalizedSuffix(pathname, locale);
-  const copy = locale ? getUiCopy(locale) : null;
-  const homeHref = locale ? `/${locale}` : "/";
-  const coursesHref = locale ? `/${locale}/courses` : "/courses";
+
+  const locale: SupportedLocale = useMemo(
+    () => getPreferredLocale({ pathname, cookieValue: getCookieLocaleValue() }),
+    [pathname],
+  );
+
+  const labels = useMemo(() => getHeaderLabels(locale), [locale]);
+  const localizedSuffix = pathname.startsWith(`/${locale}`)
+    ? pathname.slice(`/${locale}`.length)
+    : "";
+
+  const homeHref = `/${locale}`;
+  const coursesHref = `/${locale}/courses`;
+  const signInHref = getAuthHref(locale, "login", pathname);
 
   const initials = session?.user?.name
     ? session.user.name
@@ -60,7 +62,7 @@ export function Header() {
               href={coursesHref}
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              {copy ? copy.browseCourses : "Courses"}
+              {labels.browseCourses}
             </Link>
 
             {session ? (
@@ -68,7 +70,7 @@ export function Header() {
                 href="/dashboard"
                 className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                Dashboard
+                {labels.dashboard}
               </Link>
             ) : null}
 
@@ -84,23 +86,27 @@ export function Header() {
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-3">
-          {locale ? (
-            <nav className="flex items-center gap-2">
-              {(["ru", "uz", "en"] as const).map((targetLocale) => (
+          <nav className="flex items-center gap-2">
+            {(["ru", "uz", "en"] as const).map((targetLocale) => {
+              const href = pathname.startsWith(`/${locale}`)
+                ? `/${targetLocale}${localizedSuffix || ""}`
+                : `/${targetLocale}`;
+
+              return (
                 <Link
                   key={targetLocale}
-                  href={`/${targetLocale}${localizedSuffix || ""}`}
+                  href={href}
                   className={`rounded-full px-3 py-2 text-sm transition-colors ${
                     targetLocale === locale
                       ? "bg-primary text-primary-foreground"
-                      : "text-[color:var(--text-secondary)] hover:bg-card hover:text-foreground"
+                      : "text-[color:var(--text-secondary)] hover:bg-secondary hover:text-foreground"
                   }`}
                 >
                   {getLocaleSwitchLabel(locale, targetLocale)}
                 </Link>
-              ))}
-            </nav>
-          ) : null}
+              );
+            })}
+          </nav>
 
           <ThemeToggle />
 
@@ -129,7 +135,7 @@ export function Header() {
                   onClick={() => void signOut({ callbackUrl: homeHref })}
                   className="cursor-pointer rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
                 >
-                  Sign Out
+                  {labels.signOut}
                 </button>
               </motion.div>
             ) : (
@@ -140,10 +146,10 @@ export function Header() {
                 exit={{ opacity: 0 }}
               >
                 <Link
-                  href="/login"
+                  href={signInHref}
                   className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
                 >
-                  Sign In
+                  {labels.signIn}
                 </Link>
               </motion.div>
             )}

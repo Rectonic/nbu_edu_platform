@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Separate Vue app — not part of this project's lint scope
+    "frontend/**",
   ]),
 ]);
 

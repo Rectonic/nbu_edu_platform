@@ -1,10 +1,12 @@
 import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses, videos, learningContent } from "@/lib/db/schema";
 import { getSession } from "@/lib/auth-helpers";
+import { getAuthHref, getLocaleFromCookieValue } from "@/lib/auth/auth-routing";
 import { VideoForm } from "@/components/admin/VideoForm";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 
@@ -26,11 +28,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function AdminVideoEditPage({ params }: PageProps) {
+  const { id: courseId, videoId } = await params;
+  const jar = await cookies();
+  const locale = getLocaleFromCookieValue(jar.get("locale")?.value);
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(getAuthHref(locale, "login", `/admin/courses/${courseId}/videos/${videoId}`));
   if (session.user.role !== "admin") redirect("/dashboard");
 
-  const { id: courseId, videoId } = await params;
 
   // Fetch course (for breadcrumb)
   const [course] = await db

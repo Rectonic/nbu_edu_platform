@@ -1,10 +1,12 @@
 import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { eq, count } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { courses, videos, learningContent } from "@/lib/db/schema";
 import { getSession } from "@/lib/auth-helpers";
+import { getAuthHref, getLocaleFromCookieValue } from "@/lib/auth/auth-routing";
 import { CourseForm } from "@/components/admin/CourseForm";
 
 interface PageProps {
@@ -32,11 +34,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function AdminCourseEditPage({ params }: PageProps) {
+  const { id } = await params;
+  const jar = await cookies();
+  const locale = getLocaleFromCookieValue(jar.get("locale")?.value);
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect(getAuthHref(locale, "login", `/admin/courses/${id}`));
   if (session.user.role !== "admin") redirect("/dashboard");
 
-  const { id } = await params;
 
   // Fetch course (include unpublished)
   const [course] = await db

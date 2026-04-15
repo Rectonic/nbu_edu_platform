@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import type { ReactNode } from "react";
 import { VideoPlayer } from "./VideoPlayer";
 import { LessonList } from "./LessonList";
 import { AISidebar } from "./AISidebar";
@@ -26,6 +27,13 @@ interface LearningPageClientProps {
   courseId: string;
   completedVideoIds: string[];
   initialPosition: number;
+  lessonsLabel?: string;
+  /** Maps video DB IDs to URL slugs for clean URLs */
+  videoSlugMap?: Record<string, string>;
+  /** Content rendered below video info (e.g. transcript) */
+  children?: ReactNode;
+  /** Replaces AISidebar when provided */
+  sidebarSlot?: ReactNode;
 }
 
 export function LearningPageClient({
@@ -34,6 +42,10 @@ export function LearningPageClient({
   courseId,
   completedVideoIds,
   initialPosition,
+  lessonsLabel,
+  videoSlugMap,
+  children,
+  sidebarSlot,
 }: LearningPageClientProps) {
   const onProgress = useCallback(
     (watchedSec: number, lastPosition: number) => {
@@ -93,13 +105,18 @@ export function LearningPageClient({
             currentVideoId={video.id}
             courseId={courseId}
             completedVideoIds={completedVideoIds}
+            lessonsLabel={lessonsLabel}
+            videoSlugMap={videoSlugMap}
           />
         </div>
+
+        {/* Additional content sections (transcript, quiz, flashcards, etc.) */}
+        {children}
       </div>
 
-      {/* Right column: AI Sidebar — sticky on desktop */}
+      {/* Right column: Sidebar — sticky on desktop */}
       <div className="lg:sticky lg:top-[4.5rem] lg:h-[calc(100vh-5.5rem)]">
-        <AISidebar videoId={video.id} className="h-full" />
+        {sidebarSlot ?? <AISidebar videoId={video.id} className="h-full" />}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import type { DashboardLabels } from "@/lib/course-content/ui-copy";
 
 interface DueCard {
   contentId: string;
@@ -17,6 +18,7 @@ interface DueCard {
 
 interface DueCardsProps {
   cards: DueCard[];
+  labels: DashboardLabels;
 }
 
 const EASE_STANDARD = [0.25, 0.46, 0.45, 0.94] as const;
@@ -56,11 +58,11 @@ function groupByVideo(cards: DueCard[]): Map<string, DueCard[]> {
   return map;
 }
 
-export function DueCards({ cards }: DueCardsProps) {
+export function DueCards({ cards, labels }: DueCardsProps) {
   if (cards.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card shadow-sm p-8 text-center">
-        <p className="text-muted-foreground font-medium">All caught up! No cards due for review.</p>
+        <p className="text-muted-foreground font-medium">{labels.allCaughtUp}</p>
       </div>
     );
   }
@@ -74,7 +76,7 @@ export function DueCards({ cards }: DueCardsProps) {
       <div className="flex items-center justify-between px-5 py-4 border-b border-border">
         <p className="text-sm font-medium text-foreground">
           <span className="font-mono font-bold text-lg text-foreground">{cards.length}</span>
-          {" "}card{cards.length === 1 ? "" : "s"} due for review
+          {" "}{labels.cardsDue}
         </p>
       </div>
 
@@ -91,12 +93,10 @@ export function DueCards({ cards }: DueCardsProps) {
             variants={cardVariants}
             className="flex items-start gap-3 px-5 py-3.5"
           >
-            {/* Topic badge */}
             <span className="shrink-0 mt-0.5 px-2 py-0.5 rounded-md bg-secondary text-xs font-medium text-foreground border border-border">
               {card.topic}
             </span>
 
-            {/* Card content */}
             <div className="flex-1 min-w-0">
               <p className="text-sm text-foreground line-clamp-2">{card.front}</p>
               <p className="text-xs text-muted-foreground mt-0.5 truncate">
@@ -109,7 +109,7 @@ export function DueCards({ cards }: DueCardsProps) {
 
       {cards.length > 5 && (
         <p className="px-5 py-2 text-xs text-muted-foreground border-t border-border">
-          and {cards.length - 5} more…
+          {labels.andMore} {cards.length - 5}
         </p>
       )}
 
@@ -130,7 +130,7 @@ export function DueCards({ cards }: DueCardsProps) {
                   "bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
                 )}
               >
-                Review {groupCards.length} card{groupCards.length === 1 ? "" : "s"}
+                {labels.reviewCards} {groupCards.length}
               </Link>
             </div>
           );

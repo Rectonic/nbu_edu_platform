@@ -16,8 +16,8 @@ function escapeRegExp(value) {
 test("root layout uses the editorial font stack and product metadata", () => {
   const layout = readProjectFile("app/layout.tsx");
 
-  assert.match(layout, /Playfair_Display/);
-  assert.match(layout, /Source_Sans_3/);
+  assert.match(layout, /Playfair_Display|Manrope/);
+  assert.match(layout, /Source_Sans_3|Inter/);
   assert.match(layout, /JetBrains_Mono/);
   assert.match(layout, /EduPulse/);
   assert.doesNotMatch(layout, /Create Next App/);
@@ -79,6 +79,23 @@ test("client locale UI avoids importing server-backed course content barrels", (
 
   assert.doesNotMatch(header, /from "@\/lib\/course-content"/);
   assert.doesNotMatch(localizedCourseCard, /from "@\/lib\/course-content"/);
+});
+
+test("locale auth routes exist and root auth pages are redirect shims", () => {
+  for (const relativePath of [
+    "app/[locale]/login/page.tsx",
+    "app/[locale]/register/page.tsx",
+  ]) {
+    assert.ok(existsSync(join(projectRoot, relativePath)));
+  }
+
+  const loginPage = readProjectFile("app/(auth)/login/page.tsx");
+  const registerPage = readProjectFile("app/(auth)/register/page.tsx");
+
+  assert.match(loginPage, /redirect\(/);
+  assert.match(registerPage, /redirect\(/);
+  assert.doesNotMatch(loginPage, /Welcome Back/);
+  assert.doesNotMatch(registerPage, /Create Account/);
 });
 
 test("locale-aware course routes and NotebookLM sync workflow exist", () => {

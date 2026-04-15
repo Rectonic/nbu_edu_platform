@@ -4,6 +4,30 @@ import { db } from "@/lib/db";
 import { courses, enrollments } from "@/lib/db/schema";
 import { requireAuth } from "@/lib/auth-helpers";
 
+export async function GET(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { error, session } = await requireAuth();
+    if (error) return error;
+
+    const { id } = await params;
+    const userId = session!.user.id;
+
+    const [existing] = await db
+      .select({ id: enrollments.id })
+      .from(enrollments)
+      .where(and(eq(enrollments.userId, userId), eq(enrollments.courseId, id)))
+      .limit(1);
+
+    return NextResponse.json({ enrolled: !!existing });
+  } catch (err) {
+    console.error("[GET /api/courses/[id]/enroll]", err);
+    return NextResponse.json({ enrolled: false });
+  }
+}
+
 export async function POST(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }

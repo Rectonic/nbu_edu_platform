@@ -45,7 +45,7 @@ export function LocalizedCourseCard({
         </span>
         <Link
           href={`/${locale}/courses/${course.slug}`}
-          className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-sm)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[var(--accent-hover)]"
+          className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--edu-accent-hover)]"
         >
           {copy.openSeries}
         </Link>

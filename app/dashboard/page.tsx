@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { eq, and, inArray, desc } from "drizzle-orm";
@@ -10,9 +11,15 @@ import {
   learningContent,
 } from "@/lib/db/schema";
 import { getSession } from "@/lib/auth-helpers";
+import { getAuthHref } from "@/lib/auth/auth-routing";
 import { CourseProgress } from "@/components/dashboard/CourseProgress";
 import { ScoreHistory } from "@/components/dashboard/ScoreHistory";
 import { DueCards } from "@/components/dashboard/DueCards";
+import {
+  getDashboardLabels,
+  isSupportedLocale,
+} from "@/lib/course-content";
+import type { SupportedLocale } from "@/lib/course-content";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -57,10 +64,19 @@ function isCardDue(review: { rating: number; updatedAt: Date | null } | undefine
   return true;
 }
 
-export default async function DashboardPage() {
-  const session = await getSession();
-  if (!session) redirect("/login");
+async function getLocale(): Promise<SupportedLocale> {
+  const jar = await cookies();
+  const raw = jar.get("locale")?.value;
+  return raw && isSupportedLocale(raw) ? raw : "ru";
+}
 
+export default async function DashboardPage() {
+  const locale = await getLocale();
+  const session = await getSession();
+  if (!session) redirect(getAuthHref(locale, "login", "/dashboard"));
+
+  const labels = getDashboardLabels(locale);
+  const coursesHref = `/${locale}/courses`;
   const userId = session.user.id;
 
   // 1. Fetch enrollments with course data
@@ -85,7 +101,6 @@ export default async function DashboardPage() {
   const videoProgressMap: Record<string, VideoProgressData> = {};
 
   if (courseIds.length > 0) {
-    // Fetch all videos for enrolled courses
     const allVideos = await db
       .select({ id: videos.id, courseId: videos.courseId, title: videos.title })
       .from(videos)
@@ -96,7 +111,6 @@ export default async function DashboardPage() {
       courseVideosMap[v.courseId].push({ id: v.id, title: v.title });
     }
 
-    // Fetch video progress
     const allVideoIds = allVideos.map((v) => v.id);
     if (allVideoIds.length > 0) {
       const videoProgressRows = await db
@@ -122,7 +136,6 @@ export default async function DashboardPage() {
     }
   }
 
-  // Build enrolled courses data
   const enrolledCourses = userEnrollments.map((enrollment) => {
     const vids = courseVideosMap[enrollment.courseId] ?? [];
     const totalVideos = vids.length;
@@ -131,7 +144,6 @@ export default async function DashboardPage() {
     ).length;
     const progressPercent = totalVideos > 0 ? Math.round((completedVideos / totalVideos) * 100) : 0;
 
-    // Find last watched video (most recently updated progress)
     let lastWatchedVideoId: string | null = null;
     let lastWatchedVideoTitle: string | null = null;
 
@@ -144,7 +156,6 @@ export default async function DashboardPage() {
       }
     }
 
-    // If all completed or none started, pick first video
     if (!lastWatchedVideoId && vids.length > 0) {
       lastWatchedVideoId = vids[0].id;
       lastWatchedVideoTitle = vids[0].title;
@@ -183,7 +194,6 @@ export default async function DashboardPage() {
     .orderBy(desc(progress.createdAt))
     .limit(10);
 
-  // Resolve video and course titles for scores
   const scoreVideoIds = recentScoreRows
     .map((r) => r.videoId)
     .filter((id): id is string => id !== null);
@@ -221,8 +231,8 @@ export default async function DashboardPage() {
       type: row.progressType as "quiz" | "test",
       scorePercent: data.score_percent ?? 0,
       passed: data.passed,
-      videoTitle: videoInfo?.title ?? "Unknown",
-      courseTitle: videoInfo ? (courseTitleMap[videoInfo.courseId] ?? "Unknown") : "Unknown",
+      videoTitle: videoInfo?.title ?? "—",
+      courseTitle: videoInfo ? (courseTitleMap[videoInfo.courseId] ?? "—") : "—",
       completedAt: row.createdAt,
     };
   });
@@ -273,7 +283,6 @@ export default async function DashboardPage() {
           ),
         );
 
-      // Get flashcard progress
       const fcContentIds = flashcardContents.map((fc) => fc.id);
       const flashcardProgressMap: Record<string, { rating: number; updatedAt: Date | null }> = {};
 
@@ -306,7 +315,6 @@ export default async function DashboardPage() {
         }
       }
 
-      // Find video -> course mapping
       const videoCourseMap: Record<string, string> = {};
       for (const [cId, vids] of Object.entries(courseVideosMap)) {
         for (const v of vids) {
@@ -321,17 +329,15 @@ export default async function DashboardPage() {
         const videoTitle =
           Object.values(courseVideosMap)
             .flat()
-            .find((v) => v.id === fc.videoId)?.title ?? "Unknown";
+            .find((v) => v.id === fc.videoId)?.title ?? "—";
         const cId = videoCourseMap[fc.videoId] ?? "";
-        const cTitle = userEnrollments.find((e) => e.courseId === cId)?.title ?? "Unknown";
+        const cTitle = userEnrollments.find((e) => e.courseId === cId)?.title ?? "—";
 
         for (const card of content.cards) {
           const key = `${fc.id}:${card.id}`;
           const review = flashcardProgressMap[key];
 
-          const isDue = isCardDue(review);
-
-          if (isDue) {
+          if (isCardDue(review)) {
             dueCards.push({
               contentId: fc.id,
               cardId: card.id,
@@ -349,10 +355,10 @@ export default async function DashboardPage() {
   }
 
   const stats = [
-    { label: "Enrolled", value: totalEnrolled },
-    { label: "Completed", value: coursesCompleted },
-    { label: "Quizzes Taken", value: quizzesTaken },
-    { label: "Avg Score", value: averageScore, suffix: "%" },
+    { label: labels.enrolled, value: totalEnrolled },
+    { label: labels.completed, value: coursesCompleted },
+    { label: labels.quizzesTaken, value: quizzesTaken },
+    { label: labels.avgScore, value: averageScore, suffix: "%" },
   ];
 
   return (
@@ -361,10 +367,10 @@ export default async function DashboardPage() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="font-heading text-3xl font-bold text-foreground md:text-4xl">
-            Welcome back, {session.user.name}
+            {labels.welcome} {session.user.name}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Track your progress and continue learning.
+            {labels.subtitle}
           </p>
         </div>
 
@@ -388,32 +394,32 @@ export default async function DashboardPage() {
         <section className="mb-10">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-heading text-xl font-bold text-foreground">
-              My Courses
+              {labels.myCourses}
             </h2>
             <Link
-              href="/courses"
+              href={coursesHref}
               className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
             >
-              Browse More
+              {labels.browseMore}
             </Link>
           </div>
-          <CourseProgress courses={enrolledCourses} />
+          <CourseProgress courses={enrolledCourses} labels={labels} coursesHref={coursesHref} />
         </section>
 
         {/* Two-column: Scores + Due Cards */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <section>
             <h2 className="mb-4 font-heading text-xl font-bold text-foreground">
-              Recent Scores
+              {labels.recentScores}
             </h2>
-            <ScoreHistory scores={recentScores} />
+            <ScoreHistory scores={recentScores} labels={labels} />
           </section>
 
           <section>
             <h2 className="mb-4 font-heading text-xl font-bold text-foreground">
-              Flashcard Reviews
+              {labels.flashcardReviews}
             </h2>
-            <DueCards cards={dueCards} />
+            <DueCards cards={dueCards} labels={labels} />
           </section>
         </div>
       </div>
