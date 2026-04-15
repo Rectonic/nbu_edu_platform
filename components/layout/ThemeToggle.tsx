@@ -1,79 +1,101 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useCallback, useSyncExternalStore } from "react";
+import { motion } from "framer-motion";
 
-const STORAGE_KEY = "edupulse-theme";
+type Theme = "light" | "dark";
 
-function getSystemTheme() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+function getThemeSnapshot(): Theme {
+  return (localStorage.getItem("theme") as Theme | null) ?? "light";
 }
 
-function getInitialTheme() {
-  if (typeof window === "undefined") {
-    return "light";
-  }
-
-  const storedTheme = window.localStorage.getItem(STORAGE_KEY);
-  return storedTheme === "light" || storedTheme === "dark"
-    ? storedTheme
-    : getSystemTheme();
+function getServerSnapshot(): Theme {
+  return "light";
 }
 
-function applyTheme(theme: "light" | "dark") {
-  document.documentElement.dataset.theme = theme;
+function subscribe(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">(getInitialTheme);
+  const theme = useSyncExternalStore(
+    subscribe,
+    getThemeSnapshot,
+    getServerSnapshot,
+  );
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = () => {
-      if (window.localStorage.getItem(STORAGE_KEY)) {
-        return;
-      }
+  const toggleTheme = useCallback(() => {
+    const next: Theme = theme === "light" ? "dark" : "light";
+    localStorage.setItem("theme", next);
+    document.documentElement.setAttribute("data-theme", next);
 
-      const nextTheme = getSystemTheme();
-      setTheme(nextTheme);
-    };
+    if (next === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
 
-    mediaQuery.addEventListener("change", handleChange);
-    return () => {
-      mediaQuery.removeEventListener("change", handleChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    applyTheme(theme);
+    window.dispatchEvent(new StorageEvent("storage"));
   }, [theme]);
 
-  function handleToggle() {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-    applyTheme(nextTheme);
-    window.localStorage.setItem(STORAGE_KEY, nextTheme);
+  if (!mounted) {
+    return <div className="h-9 w-9" aria-hidden />;
   }
 
   return (
-    <Button
+    <button
       type="button"
-      variant="outline"
-      className="h-11 rounded-full border-border bg-card/85 px-4 shadow-[var(--shadow-sm)] backdrop-blur transition-transform duration-200 hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:bg-card"
-      onClick={handleToggle}
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      onClick={toggleTheme}
+      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+      className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-muted"
     >
-      {theme === "dark" ? (
-        <Sun className="size-4" aria-hidden="true" />
-      ) : (
-        <Moon className="size-4" aria-hidden="true" />
-      )}
-      <span className="font-mono text-xs uppercase tracking-[0.22em]">
-        {theme === "dark" ? "Light" : "Dark"}
-      </span>
-    </Button>
+      <motion.div
+        initial={false}
+        animate={{ rotate: theme === "dark" ? 180 : 0 }}
+        transition={{ duration: 0.3, ease: "easeInOut" }}
+      >
+        {theme === "light" ? (
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        ) : (
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        )}
+      </motion.div>
+    </button>
   );
 }

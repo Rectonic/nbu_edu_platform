@@ -71,6 +71,16 @@ test("a shared theme toggle exists for the root shell", () => {
   assert.match(themeToggle, /matchMedia|localStorage|data-theme/);
 });
 
+test("client locale UI avoids importing server-backed course content barrels", () => {
+  const header = readProjectFile("components/layout/Header.tsx");
+  const localizedCourseCard = readProjectFile(
+    "components/courses/LocalizedCourseCard.tsx",
+  );
+
+  assert.doesNotMatch(header, /from "@\/lib\/course-content"/);
+  assert.doesNotMatch(localizedCourseCard, /from "@\/lib\/course-content"/);
+});
+
 test("locale-aware course routes and NotebookLM sync workflow exist", () => {
   for (const relativePath of [
     "app/[locale]/layout.tsx",

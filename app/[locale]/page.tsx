@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CourseCard } from "@/components/courses/CourseCard";
+import { LocalizedCourseCard } from "@/components/courses/LocalizedCourseCard";
 import {
   getCourseSeries,
   getUiCopy,
@@ -53,7 +53,7 @@ export default async function LocaleHomePage({
           </p>
         </section>
 
-        <CourseCard course={course} locale={locale} />
+        <LocalizedCourseCard course={course} locale={locale} />
       </div>
     </main>
   );

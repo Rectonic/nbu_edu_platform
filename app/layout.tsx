@@ -4,34 +4,45 @@ import {
   Playfair_Display,
   Source_Sans_3,
 } from "next/font/google";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { Header } from "@/components/layout/Header";
+import { SessionProvider } from "@/components/providers/SessionProvider";
 import "./globals.css";
 
-const playfairDisplay = Playfair_Display({
-  variable: "--font-playfair",
+const playfair = Playfair_Display({
   subsets: ["latin"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
 const sourceSans = Source_Sans_3({
-  variable: "--font-source-sans",
   subsets: ["latin"],
+  variable: "--font-source-sans",
   display: "swap",
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "EduPulse",
-    template: "%s | EduPulse",
+    default: "EduPulse — Video Coursebook Platform",
+    template: "%s — EduPulse",
   },
   description:
-    "An editorial video coursebook platform for quizzes, flashcards, mental maps, and tests.",
+    "A beautifully designed video coursebook platform with quizzes, flashcards, mental maps, and tests.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  ),
+  openGraph: {
+    type: "website",
+    siteName: "EduPulse",
+    title: "EduPulse — Video Coursebook Platform",
+    description:
+      "A beautifully designed video coursebook platform with quizzes, flashcards, mental maps, and tests.",
+  },
 };
 
 export default function RootLayout({
@@ -42,18 +53,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      className={`${playfair.variable} ${sourceSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
-      className={`${playfairDisplay.variable} ${sourceSans.variable} ${jetBrainsMono.variable} h-full`}
     >
-      <body className="min-h-full">
-        <div className="relative flex min-h-screen flex-col">
-          <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-end p-4 sm:p-6">
-            <div className="pointer-events-auto">
-              <ThemeToggle />
-            </div>
-          </div>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var t=localStorage.getItem("theme")||"light";document.documentElement.setAttribute("data-theme",t);if(t==="dark"){document.documentElement.classList.add("dark")}else{document.documentElement.classList.remove("dark")}})();`,
+          }}
+        />
+      </head>
+      <body className="min-h-screen font-sans antialiased">
+        <SessionProvider>
+          <Header />
           {children}
-        </div>
+        </SessionProvider>
       </body>
     </html>
   );
